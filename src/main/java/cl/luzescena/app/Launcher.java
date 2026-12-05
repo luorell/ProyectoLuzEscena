@@ -1,4 +1,4 @@
-package cl.luzescena;
+package cl.luzescena.app;
 
 import javafx.application.Application;
 
