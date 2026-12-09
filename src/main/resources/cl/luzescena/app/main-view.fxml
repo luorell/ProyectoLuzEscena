@@ -26,7 +26,7 @@
           <VBox styleClass="stat-card"><Label text="PENDIENTES" styleClass="stat-label"/><Label fx:id="pendientesLabel" text="0" styleClass="stat-number"/></VBox>
           <VBox styleClass="stat-card"><Label text="EN PROCESO" styleClass="stat-label"/><Label fx:id="procesoLabel" text="0" styleClass="stat-number"/></VBox>
         </HBox>
-        <HBox alignment="CENTER_LEFT" spacing="10"><Label text="Listado de solicitudes" styleClass="section-title"/><Region HBox.hgrow="ALWAYS"/><Button text="＋ Nueva solicitud" onAction="#limpiarSolicitud" styleClass="primary-button"/></HBox>
+        <HBox alignment="CENTER_LEFT" spacing="10"><Label text="Listado de solicitudes" styleClass="section-title"/><Region HBox.hgrow="ALWAYS"/><TextField fx:id="buscarSolicitudField" promptText="Buscar por código, descripción, organizador o estado" prefWidth="310"/><Button text="＋ Nueva solicitud" onAction="#limpiarSolicitud" styleClass="primary-button"/></HBox>
         <TableView fx:id="tablaSolicitudes" VBox.vgrow="ALWAYS" styleClass="data-table">
           <columns>
             <TableColumn fx:id="colCodigo" text="Código" prefWidth="105"/>

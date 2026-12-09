@@ -4,10 +4,13 @@ import cl.luzescena.modelo.*;
 import cl.luzescena.dao.ConexionBD;
 import cl.luzescena.repositorio.SolicitudRepository;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
+import java.text.Normalizer;
 import java.text.NumberFormat;
 import java.util.Locale;
 
@@ -17,7 +20,7 @@ public class MainController {
     @FXML private TableColumn<ReservaIluminacion, String> colCodigo, colTipo, colDescripcion, colOrganizador, colEstado;
     @FXML private TableColumn<ReservaIluminacion, Integer> colJornadas, colValor;
     @FXML private Label totalSolicitudesLabel, pendientesLabel, procesoLabel, cotizacionLabel, detalleLabel1, detalleLabel2;
-    @FXML private TextField codigoField, descripcionField, jornadasField, detalleField1;
+    @FXML private TextField codigoField, descripcionField, jornadasField, detalleField1, buscarSolicitudField;
     @FXML private ComboBox<String> tipoCombo;
     @FXML private ComboBox<Organizador> organizadorCombo;
     @FXML private ComboBox<EstadoSolicitud> estadoCombo;
@@ -30,6 +33,8 @@ public class MainController {
 
     private final SolicitudRepository repository = new SolicitudRepository();
     private final NumberFormat moneda = NumberFormat.getCurrencyInstance(new Locale("es", "CL"));
+    private final ObservableList<ReservaIluminacion> solicitudes = FXCollections.observableArrayList();
+    private FilteredList<ReservaIluminacion> solicitudesFiltradas;
 
     @FXML public void initialize() {
         colCodigo.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().getCodigo()));
@@ -38,8 +43,37 @@ public class MainController {
         colOrganizador.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().getOrganizador().getNombre()));
         colJornadas.setCellValueFactory(c -> new javafx.beans.property.SimpleObjectProperty<>(c.getValue().getCantidadJornadas()));
         colEstado.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().getEstado().toString()));
+        colEstado.setCellFactory(tc -> new TableCell<>() {
+            private final Label badge = new Label();
+
+            {
+                badge.getStyleClass().add("estado-badge");
+                setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+            }
+
+            @Override
+            protected void updateItem(String estado, boolean empty) {
+                super.updateItem(estado, empty);
+                badge.getStyleClass().removeAll("estado-pendiente", "estado-proceso", "estado-finalizada");
+                if (empty || estado == null) {
+                    setGraphic(null);
+                } else {
+                    badge.setText(estado);
+                    badge.getStyleClass().add(switch (estado) {
+                        case "Pendiente" -> "estado-pendiente";
+                        case "En proceso" -> "estado-proceso";
+                        case "Finalizada" -> "estado-finalizada";
+                        default -> "estado-proceso";
+                    });
+                    setGraphic(badge);
+                }
+            }
+        });
         colValor.setCellValueFactory(c -> new javafx.beans.property.SimpleObjectProperty<>(c.getValue().calcularValor()));
         colValor.setCellFactory(tc -> new TableCell<>() { @Override protected void updateItem(Integer v, boolean empty) { super.updateItem(v, empty); setText(empty || v == null ? null : moneda.format(v)); }});
+        solicitudesFiltradas = new FilteredList<>(solicitudes, solicitud -> true);
+        tablaSolicitudes.setItems(solicitudesFiltradas);
+        buscarSolicitudField.textProperty().addListener((o, anterior, nuevo) -> aplicarBusqueda(nuevo));
         orgCodigoCol.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().getCodigo()));
         orgNombreCol.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().getNombre()));
         orgCorreoCol.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().getCorreo()));
@@ -59,7 +93,7 @@ public class MainController {
         try (var conexion = ConexionBD.obtenerConexion()) {
             recargarTodo();
         } catch (Exception e) {
-            tablaSolicitudes.setItems(FXCollections.observableArrayList());
+            solicitudes.clear();
             tablaOrganizadores.setItems(FXCollections.observableArrayList());
             totalSolicitudesLabel.setText("0");
             pendientesLabel.setText("0");
@@ -74,7 +108,17 @@ public class MainController {
     private void recargarTodo() { recargarSolicitudes(); recargarOrganizadores(); cargarComboOrganizadores(); }
     private void recargarSolicitudes() {
         try {
-            var lista = repository.listarSolicitudes(); tablaSolicitudes.setItems(FXCollections.observableArrayList(lista));
+            String codigoSeleccionado = tablaSolicitudes.getSelectionModel().getSelectedItem() == null
+                    ? null : tablaSolicitudes.getSelectionModel().getSelectedItem().getCodigo();
+            var lista = repository.listarSolicitudes();
+            tablaSolicitudes.getSelectionModel().clearSelection();
+            solicitudes.setAll(lista);
+            if (codigoSeleccionado != null) {
+                solicitudesFiltradas.stream()
+                        .filter(solicitud -> solicitud.getCodigo().equals(codigoSeleccionado))
+                        .findFirst()
+                        .ifPresent(tablaSolicitudes.getSelectionModel()::select);
+            }
             totalSolicitudesLabel.setText(String.valueOf(lista.size()));
             pendientesLabel.setText(String.valueOf(lista.stream().filter(x -> x.getEstado() == EstadoSolicitud.PENDIENTE).count()));
             procesoLabel.setText(String.valueOf(lista.stream().filter(x -> x.getEstado() == EstadoSolicitud.EN_PROCESO).count()));
@@ -83,6 +127,39 @@ public class MainController {
     private void recargarOrganizadores() { try { tablaOrganizadores.setItems(FXCollections.observableArrayList(repository.listarOrganizadores())); } catch (Exception e) { error(e); } }
     private void cargarComboOrganizadores() { try { organizadorCombo.setItems(FXCollections.observableArrayList(repository.listarOrganizadores())); } catch (Exception e) { error(e); } }
     private void recargarTrasCambio() { recargarTodo(); }
+
+    private void aplicarBusqueda(String texto) {
+        String consulta = normalizar(texto);
+        solicitudesFiltradas.setPredicate(solicitud -> consulta.isEmpty()
+                || normalizar(textoBuscable(solicitud)).contains(consulta));
+    }
+
+    private String textoBuscable(ReservaIluminacion solicitud) {
+        StringBuilder texto = new StringBuilder()
+                .append(solicitud.getCodigo()).append(' ')
+                .append(solicitud.getTipo()).append(' ')
+                .append(solicitud.getDescripcion()).append(' ')
+                .append(solicitud.getOrganizador().getNombre()).append(' ')
+                .append(solicitud.getOrganizador().getCorreo()).append(' ')
+                .append(solicitud.getEstado().getEtiqueta()).append(' ')
+                .append(solicitud.calcularValor());
+        if (solicitud instanceof FocoLED foco) {
+            texto.append(' ').append(foco.getPotenciaWatts()).append(' ')
+                    .append(foco.getMontaje()).append(' ').append(foco.getMontaje().name());
+        } else if (solicitud instanceof Proyector proyector) {
+            texto.append(' ').append(proyector.getResolucion()).append(' ')
+                    .append(proyector.getResolucion().name()).append(' ')
+                    .append(proyector.getSoporte()).append(' ').append(proyector.getSoporte().name());
+        }
+        return texto.toString();
+    }
+
+    private String normalizar(String texto) {
+        return Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "")
+                .toLowerCase(Locale.ROOT)
+                .trim();
+    }
 
     private void configurarDetalles() {
         boolean foco = "Foco LED".equals(tipoCombo.getValue());
@@ -125,7 +202,28 @@ public class MainController {
         throw new IllegalArgumentException("Selecciona un tipo de equipo.");
     }
     @FXML private void avanzarEstado() {
-        try { ReservaIluminacion r = tablaSolicitudes.getSelectionModel().getSelectedItem(); if (r == null) throw new IllegalArgumentException("Selecciona una solicitud."); r.avanzarEstado(); repository.actualizarSolicitud(r); recargarSolicitudes(); info("Estado actualizado a " + r.getEstado() + "."); } catch (Exception e) { error(e); }
+        try {
+            ReservaIluminacion actual = tablaSolicitudes.getSelectionModel().getSelectedItem();
+            if (actual == null) throw new IllegalArgumentException("Selecciona una solicitud.");
+            EstadoSolicitud siguiente = actual.getEstado().siguiente();
+            ReservaIluminacion actualizada = conEstado(actual, siguiente);
+            repository.actualizarSolicitud(actualizada);
+            recargarSolicitudes();
+            info("Estado actualizado a " + siguiente + ".");
+        } catch (Exception e) { error(e); }
+    }
+
+    private ReservaIluminacion conEstado(ReservaIluminacion solicitud, EstadoSolicitud estado) {
+        if (solicitud instanceof FocoLED foco) {
+            return new FocoLED(foco.getCodigo(), foco.getDescripcion(), foco.getCantidadJornadas(), estado,
+                    foco.getOrganizador(), foco.getPotenciaWatts(), foco.getMontaje());
+        }
+        if (solicitud instanceof Proyector proyector) {
+            return new Proyector(proyector.getCodigo(), proyector.getDescripcion(),
+                    proyector.getCantidadJornadas(), estado, proyector.getOrganizador(),
+                    proyector.getResolucion(), proyector.getSoporte());
+        }
+        throw new IllegalArgumentException("Tipo de solicitud no reconocido.");
     }
     @FXML private void eliminarSolicitud() { try { ReservaIluminacion r = tablaSolicitudes.getSelectionModel().getSelectedItem(); if (r == null) throw new IllegalArgumentException("Selecciona una solicitud."); confirmar("¿Eliminar la solicitud " + r.getCodigo() + "?", () -> { try { repository.eliminarSolicitud(r.getCodigo()); recargarTodo(); limpiarSolicitud(); } catch (Exception e) { error(e); } }); } catch (Exception e) { error(e); } }
     private void cargarSolicitud(ReservaIluminacion r) {
@@ -137,7 +235,7 @@ public class MainController {
     @FXML private void limpiarSolicitud() { tablaSolicitudes.getSelectionModel().clearSelection(); codigoField.clear(); codigoField.setDisable(false); descripcionField.clear(); jornadasField.setText("1"); tipoCombo.setValue("Foco LED"); estadoCombo.setValue(EstadoSolicitud.PENDIENTE); detalleField1.clear(); detalleCombo.setValue(null); soporteCombo.setValue(Soporte.MESA); configurarDetalles(); cotizacionLabel.setText("Valor estimado: —"); }
 
     @FXML private void guardarOrganizador() { try { repository.registrarOrganizador(new Organizador(orgCodigoField.getText(), orgNombreField.getText(), orgCorreoField.getText())); recargarOrganizadores(); cargarComboOrganizadores(); limpiarOrganizador(); info("Organizador registrado."); } catch (Exception e) { error(e); } }
-    @FXML private void actualizarOrganizador() { try { Organizador actual = tablaOrganizadores.getSelectionModel().getSelectedItem(); if (actual == null) throw new IllegalArgumentException("Selecciona un organizador."); repository.actualizarOrganizador(new Organizador(actual.getCodigo(), orgNombreField.getText(), orgCorreoField.getText())); recargarOrganizadores(); cargarComboOrganizadores(); info("Organizador actualizado."); } catch (Exception e) { error(e); } }
+    @FXML private void actualizarOrganizador() { try { Organizador actual = tablaOrganizadores.getSelectionModel().getSelectedItem(); if (actual == null) throw new IllegalArgumentException("Selecciona un organizador."); repository.actualizarOrganizador(new Organizador(actual.getCodigo(), orgNombreField.getText(), orgCorreoField.getText())); recargarTodo(); info("Organizador actualizado."); } catch (Exception e) { error(e); } }
     @FXML private void eliminarOrganizador() { try { Organizador o = tablaOrganizadores.getSelectionModel().getSelectedItem(); if (o == null) throw new IllegalArgumentException("Selecciona un organizador."); confirmar("¿Eliminar el organizador " + o.getNombre() + "?", () -> { try { repository.eliminarOrganizador(o.getCodigo()); recargarOrganizadores(); cargarComboOrganizadores(); limpiarOrganizador(); } catch (Exception e) { error(e); } }); } catch (Exception e) { error(e); } }
     private void cargarOrganizador(Organizador o) { if (o != null) { orgCodigoField.setText(o.getCodigo()); orgCodigoField.setDisable(true); orgNombreField.setText(o.getNombre()); orgCorreoField.setText(o.getCorreo()); } }
     @FXML private void limpiarOrganizador() { tablaOrganizadores.getSelectionModel().clearSelection(); orgCodigoField.clear(); orgCodigoField.setDisable(false); orgNombreField.clear(); orgCorreoField.clear(); }
