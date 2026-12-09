@@ -126,3 +126,28 @@ BEGIN
 END$$
 
 DELIMITER ;
+
+-- Datos de demostración; se conservan los registros existentes con esos códigos.
+INSERT INTO organizador (codigo, nombre, correo)
+SELECT 'ENT-0001', 'Teatro Municipal', 'contacto@teatromunicipal.cl'
+WHERE NOT EXISTS (SELECT 1 FROM organizador WHERE codigo = 'ENT-0001');
+
+INSERT INTO organizador (codigo, nombre, correo)
+SELECT 'ENT-0002', 'Centro Cultural La Estación', 'contacto@culturalaestacion.cl'
+WHERE NOT EXISTS (SELECT 1 FROM organizador WHERE codigo = 'ENT-0002');
+
+INSERT INTO reserva (codigo, tipo, descripcion, cantidad_jornadas, estado, organizador_codigo)
+SELECT 'LUZ-0001', 'FOCOLED', 'Iluminación del escenario principal', 2, 'PENDIENTE', 'ENT-0001'
+WHERE NOT EXISTS (SELECT 1 FROM reserva WHERE codigo = 'LUZ-0001');
+
+INSERT INTO foco_led (reserva_codigo, potencia_watts, montaje)
+SELECT 'LUZ-0001', 200, 'BASICO'
+WHERE NOT EXISTS (SELECT 1 FROM foco_led WHERE reserva_codigo = 'LUZ-0001');
+
+INSERT INTO reserva (codigo, tipo, descripcion, cantidad_jornadas, estado, organizador_codigo)
+SELECT 'LUZ-0002', 'PROYECTOR', 'Proyección de fondo escénico', 3, 'EN_PROCESO', 'ENT-0002'
+WHERE NOT EXISTS (SELECT 1 FROM reserva WHERE codigo = 'LUZ-0002');
+
+INSERT INTO proyector (reserva_codigo, resolucion, soporte)
+SELECT 'LUZ-0002', 'FULL_HD', 'TRIPODE'
+WHERE NOT EXISTS (SELECT 1 FROM proyector WHERE reserva_codigo = 'LUZ-0002');

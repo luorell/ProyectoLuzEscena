@@ -37,3 +37,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Configuración y credenciales locales
+.env
+*.local.properties
