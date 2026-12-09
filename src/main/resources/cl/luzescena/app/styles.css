@@ -20,6 +20,10 @@
 .table-view .column-header .label { -fx-text-fill: #637089; -fx-font-size: 11px; -fx-font-weight: bold; }
 .table-row-cell { -fx-cell-size: 39px; -fx-border-color: transparent transparent #f0f2f6 transparent; }
 .table-row-cell:selected { -fx-background-color: #e9efff; }
+.estado-badge { -fx-padding: 4 9; -fx-background-radius: 12; -fx-font-size: 10px; -fx-font-weight: bold; }
+.estado-badge.estado-pendiente { -fx-background-color: #fff2d8; -fx-text-fill: #9a6200; }
+.estado-badge.estado-proceso { -fx-background-color: #e4edff; -fx-text-fill: #2856b6; }
+.estado-badge.estado-finalizada { -fx-background-color: #e3f5ea; -fx-text-fill: #267344; }
 .text-field, .combo-box { -fx-background-color: #fbfcfe; -fx-border-color: #dce2ec; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 7 9; -fx-font-size: 11px; }
 .label { -fx-text-fill: #4b5870; -fx-font-size: 11px; }
 .primary-button, .secondary-button, .danger-button { -fx-padding: 9 14; -fx-background-radius: 6; -fx-font-weight: bold; -fx-font-size: 11px; -fx-cursor: hand; }
