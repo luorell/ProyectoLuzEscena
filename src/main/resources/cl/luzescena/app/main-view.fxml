@@ -26,7 +26,7 @@
           <VBox styleClass="stat-card"><Label text="PENDIENTES" styleClass="stat-label"/><Label fx:id="pendientesLabel" text="0" styleClass="stat-number"/></VBox>
           <VBox styleClass="stat-card"><Label text="EN PROCESO" styleClass="stat-label"/><Label fx:id="procesoLabel" text="0" styleClass="stat-number"/></VBox>
         </HBox>
-        <HBox alignment="CENTER_LEFT" spacing="10"><Label text="Listado de solicitudes" styleClass="section-title"/><Region HBox.hgrow="ALWAYS"/><TextField fx:id="buscarSolicitudField" promptText="Buscar por código, descripción, organizador o estado" prefWidth="310"/><Button text="＋ Nueva solicitud" onAction="#limpiarSolicitud" styleClass="primary-button"/></HBox>
+        <HBox alignment="CENTER_LEFT" spacing="10"><Label text="Listado de solicitudes" styleClass="section-title"/><Region HBox.hgrow="ALWAYS"/><TextField fx:id="buscarSolicitudField" promptText="Buscar por código, descripción, organizador o estado" prefWidth="310"/><Button text="＋ Nueva solicitud" onAction="#nuevaSolicitud" styleClass="primary-button"/><Button text="Editar" onAction="#editarSolicitud" styleClass="secondary-button"/><Button text="Avanzar estado" onAction="#avanzarEstado" styleClass="secondary-button"/><Button text="Eliminar" onAction="#eliminarSolicitud" styleClass="danger-button"/></HBox>
         <TableView fx:id="tablaSolicitudes" VBox.vgrow="ALWAYS" styleClass="data-table">
           <columns>
             <TableColumn fx:id="colCodigo" text="Código" prefWidth="105"/>
@@ -38,17 +38,6 @@
             <TableColumn fx:id="colValor" text="Valor estimado" prefWidth="125"/>
           </columns>
         </TableView>
-        <VBox styleClass="form-card" spacing="12">
-          <Label text="Datos de la solicitud" styleClass="section-title"/>
-          <GridPane hgap="12" vgap="10">
-            <columnConstraints><ColumnConstraints percentWidth="25"/><ColumnConstraints percentWidth="25"/><ColumnConstraints percentWidth="25"/><ColumnConstraints percentWidth="25"/></columnConstraints>
-            <Label text="Código (LUZ-0001)" GridPane.rowIndex="0" GridPane.columnIndex="0"/><Label text="Tipo de equipo" GridPane.rowIndex="0" GridPane.columnIndex="1"/><Label text="Organizador" GridPane.rowIndex="0" GridPane.columnIndex="2"/><Label text="Jornadas" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
-            <TextField fx:id="codigoField" promptText="LUZ-0001" GridPane.rowIndex="1" GridPane.columnIndex="0"/><ComboBox fx:id="tipoCombo" promptText="Seleccionar" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/><ComboBox fx:id="organizadorCombo" promptText="Seleccionar" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="2"/><TextField fx:id="jornadasField" promptText="1" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
-            <Label text="Descripción" GridPane.rowIndex="2" GridPane.columnIndex="0"/><Label text="Estado" GridPane.rowIndex="2" GridPane.columnIndex="1"/><Label fx:id="detalleLabel1" text="Potencia (W)" GridPane.rowIndex="2" GridPane.columnIndex="2"/><Label fx:id="detalleLabel2" text="Montaje" GridPane.rowIndex="2" GridPane.columnIndex="3"/>
-            <TextField fx:id="descripcionField" promptText="Descripción del servicio" GridPane.rowIndex="3" GridPane.columnIndex="0"/><ComboBox fx:id="estadoCombo" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1"/><TextField fx:id="detalleField1" promptText="Ej. 100" GridPane.rowIndex="3" GridPane.columnIndex="2"/><ComboBox fx:id="detalleCombo" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="3"/><Label fx:id="soporteLabel" text="Soporte (proyector)" GridPane.rowIndex="4" GridPane.columnIndex="0"/><ComboBox fx:id="soporteCombo" promptText="Seleccionar soporte" maxWidth="Infinity" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-          </GridPane>
-          <HBox alignment="CENTER_LEFT" spacing="10"><Label fx:id="cotizacionLabel" text="Valor estimado: —" styleClass="quote-label"/><Region HBox.hgrow="ALWAYS"/><Button text="Limpiar" onAction="#limpiarSolicitud" styleClass="secondary-button"/><Button text="Guardar solicitud" onAction="#guardarSolicitud" styleClass="primary-button"/><Button text="Actualizar" onAction="#actualizarSolicitud" styleClass="secondary-button"/><Button text="Avanzar estado" onAction="#avanzarEstado" styleClass="secondary-button"/><Button text="Eliminar" onAction="#eliminarSolicitud" styleClass="danger-button"/></HBox>
-        </VBox>
       </VBox>
       <VBox fx:id="organizadoresPane" spacing="18" visible="false" managed="false">
         <VBox spacing="4"><Label text="Organizadores" styleClass="page-title"/><Label text="Mantén los datos de las entidades que solicitan servicios." styleClass="subtitle"/></VBox>

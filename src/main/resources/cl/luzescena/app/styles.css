@@ -19,7 +19,11 @@
 .table-view .column-header, .table-view .filler { -fx-background-color: #f7f8fb; -fx-size: 36px; -fx-border-color: transparent transparent #e8ecf2 transparent; }
 .table-view .column-header .label { -fx-text-fill: #637089; -fx-font-size: 11px; -fx-font-weight: bold; }
 .table-row-cell { -fx-cell-size: 39px; -fx-border-color: transparent transparent #f0f2f6 transparent; }
-.table-row-cell:selected { -fx-background-color: #e9efff; }
+.table-row-cell:selected { -fx-background-color: #dce6ff; }
+.table-row-cell.estado-pendiente { -fx-background-color: #fffaf0; }
+.table-row-cell.estado-proceso { -fx-background-color: #f3f7ff; }
+.table-row-cell.estado-finalizada { -fx-background-color: #f1faf4; }
+.table-row-cell.estado-pendiente:selected, .table-row-cell.estado-proceso:selected, .table-row-cell.estado-finalizada:selected { -fx-background-color: #dce6ff; }
 .estado-badge { -fx-padding: 4 9; -fx-background-radius: 12; -fx-font-size: 10px; -fx-font-weight: bold; }
 .estado-badge.estado-pendiente { -fx-background-color: #fff2d8; -fx-text-fill: #9a6200; }
 .estado-badge.estado-proceso { -fx-background-color: #e4edff; -fx-text-fill: #2856b6; }
