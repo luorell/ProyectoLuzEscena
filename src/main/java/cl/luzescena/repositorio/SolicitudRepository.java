@@ -1,9 +1,7 @@
 package cl.luzescena.repositorio;
 
 import cl.luzescena.dao.OrganizadorDAO;
-import cl.luzescena.dao.OrganizadorDAOMySQL;
 import cl.luzescena.dao.ReservaDAO;
-import cl.luzescena.dao.ReservaDAOMySQL;
 import cl.luzescena.excepciones.ValidacionException;
 import cl.luzescena.modelo.Organizador;
 import cl.luzescena.modelo.ReservaIluminacion;
@@ -16,10 +14,6 @@ import java.util.Optional;
 public class SolicitudRepository {
     private final ReservaDAO reservaDAO;
     private final OrganizadorDAO organizadorDAO;
-
-    public SolicitudRepository() {
-        this(new ReservaDAOMySQL(), new OrganizadorDAOMySQL());
-    }
 
     public SolicitudRepository(ReservaDAO reservaDAO, OrganizadorDAO organizadorDAO) {
         this.reservaDAO = Objects.requireNonNull(reservaDAO, "El DAO de reservas es obligatorio.");
