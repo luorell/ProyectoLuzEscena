@@ -11,9 +11,12 @@ public class LuzEscenaApp extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(LuzEscenaApp.class.getResource("main-view.fxml"));
-        Scene scene = new Scene(fxmlLoader.load(), 320, 240);
-        stage.setTitle("Hello!");
+        Scene scene = new Scene(fxmlLoader.load());
+        stage.setTitle("LuzEscena | Gestión de iluminación");
         stage.setScene(scene);
+        stage.setMinWidth(980);
+        stage.setMinHeight(680);
+        stage.sizeToScene();
         stage.show();
     }
 }
