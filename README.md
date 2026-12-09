@@ -6,46 +6,27 @@ Aplicación de escritorio para administrar solicitudes de iluminación escénica
 
 - JDK 21 o superior.
 - MySQL 8.0.16 o superior. El esquema usa restricciones `CHECK` que MySQL aplica desde la versión 8.0.16.
-- Windows: se puede usar el wrapper Maven incluido (`mvnw.cmd`). En otros sistemas, usar `./mvnw`.
 
 ## Preparar la base de datos
 
 1. Inicia el servicio MySQL.
 2. Ejecuta `sql/luzescena.sql` con un usuario que pueda crear bases de datos, tablas y triggers. En PowerShell con el cliente MySQL instalado:
 
-   ```powershell
-   Get-Content .\sql\luzescena.sql | mysql -u root -p
-   ```
+El script crea la base `luzescena`, sus tablas y triggers. No elimina tablas ni registros existentes. Los dos organizadores y las dos solicitudes de ejemplo se agregan solo cuando sus códigos aún no existen.
 
-   El script crea la base `luzescena`, sus tablas y triggers. No elimina tablas ni registros existentes. Los dos organizadores y las dos solicitudes de ejemplo se agregan solo cuando sus códigos aún no existen.
+2. Configura las variables de conexión antes de iniciar la aplicación:
 
-3. Configura las variables de conexión antes de iniciar la aplicación:
+LUZ_DB_URL = 'jdbc:mysql://localhost:3306/luzescena?serverTimezone=America/Santiago&useSSL=false&allowPublicKeyRetrieval=true'
+LUZ_DB_USER = 'root'
+LUZ_DB_PASS = 'tu_clave_local'
 
-   ```powershell
-   $env:LUZ_DB_URL = 'jdbc:mysql://localhost:3306/luzescena?serverTimezone=America/Santiago&useSSL=false&allowPublicKeyRetrieval=true'
-   $env:LUZ_DB_USER = 'root'
-   $env:LUZ_DB_PASS = 'tu_clave_local'
-   ```
+LUZ_DB_URL es opcional si se usa la URL local predeterminada. Si no configuras credenciales, el desarrollo local usa `root` / `cambiar_clave`; configura tus propias variables para tu instalación.
 
-   `LUZ_DB_URL` es opcional si se usa la URL local predeterminada. Si no configuras credenciales, el desarrollo local usa `root` / `cambiar_clave`; configura tus propias variables para tu instalación.
-
-   En IntelliJ IDEA, las variables pueden definirse en **Run > Edit Configurations > Environment variables**. No guardes contraseñas reales en el repositorio.
+En IntelliJ IDEA, las variables pueden definirse en **Run > Edit Configurations > Environment variables**. No guardes contraseñas reales en el repositorio.
 
 ## Ejecutar
 
-En PowerShell:
-
-```powershell
-.\mvnw.cmd javafx:run
-```
-
-En Linux o macOS:
-
-```bash
-./mvnw javafx:run
-```
-
-También se puede abrir el proyecto en IntelliJ IDEA seleccionando la carpeta que contiene `pom.xml` y ejecutando `cl.luzescena.app.Launcher`.
+Se puede abrir el proyecto en IntelliJ IDEA seleccionando la carpeta que contiene `pom.xml` y ejecutando `cl.luzescena.app.Launcher`.
 
 ## Funciones
 
