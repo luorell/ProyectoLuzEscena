@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.luzescena.app.FormularioController" stylesheets="@styles.css" spacing="16" prefWidth="650" prefHeight="610" styleClass="content-area">
+  <padding><Insets top="26" right="30" bottom="24" left="30"/></padding>
+  <VBox spacing="4"><Label fx:id="tituloLabel" text="Registrar solicitud" styleClass="page-title"/><Label text="Completa los datos del servicio de iluminación." styleClass="subtitle"/></VBox>
+  <GridPane hgap="12" vgap="7">
+    <columnConstraints><ColumnConstraints percentWidth="50"/><ColumnConstraints percentWidth="50"/></columnConstraints>
+    <Label text="Código (LUZ-0001)" GridPane.rowIndex="0" GridPane.columnIndex="0"/><Label text="Tipo de equipo" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+    <TextField fx:id="codigoField" promptText="LUZ-0001" GridPane.rowIndex="1" GridPane.columnIndex="0"/><ComboBox fx:id="tipoCombo" promptText="Seleccionar" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    <Label text="Organizador" GridPane.rowIndex="2" GridPane.columnIndex="0"/><Label text="Jornadas" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+    <HBox spacing="8" GridPane.rowIndex="3" GridPane.columnIndex="0"><ComboBox fx:id="organizadorCombo" promptText="Seleccionar organizador" maxWidth="Infinity" HBox.hgrow="ALWAYS"/><Button text="＋ Registrar organizador" onAction="#registrarOrganizador" styleClass="secondary-button"/></HBox>
+    <TextField fx:id="jornadasField" promptText="1" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+    <Label text="Descripción" GridPane.rowIndex="4" GridPane.columnIndex="0" GridPane.columnSpan="2"/><TextField fx:id="descripcionField" promptText="Descripción del servicio" GridPane.rowIndex="5" GridPane.columnIndex="0" GridPane.columnSpan="2" maxWidth="Infinity"/>
+  </GridPane>
+  <GridPane fx:id="focoPane" styleClass="form-card" hgap="12" vgap="7">
+    <columnConstraints><ColumnConstraints percentWidth="50"/><ColumnConstraints percentWidth="50"/></columnConstraints>
+    <Label text="Potencia (W)" GridPane.rowIndex="0" GridPane.columnIndex="0"/><Label text="Montaje" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+    <TextField fx:id="potenciaField" promptText="Ej. 100" GridPane.rowIndex="1" GridPane.columnIndex="0"/><ComboBox fx:id="montajeCombo" promptText="Seleccionar montaje" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+  </GridPane>
+  <GridPane fx:id="proyectorPane" styleClass="form-card" hgap="12" vgap="7" visible="false" managed="false">
+    <columnConstraints><ColumnConstraints percentWidth="50"/><ColumnConstraints percentWidth="50"/></columnConstraints>
+    <Label text="Resolución" GridPane.rowIndex="0" GridPane.columnIndex="0"/><Label text="Soporte" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+    <ComboBox fx:id="resolucionCombo" promptText="Seleccionar resolución" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/><ComboBox fx:id="soporteCombo" promptText="Seleccionar soporte" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+  </GridPane>
+  <Region VBox.vgrow="ALWAYS"/><HBox alignment="CENTER_LEFT" spacing="10"><Label fx:id="cotizacionLabel" text="Valor estimado: —" styleClass="quote-label"/><Region HBox.hgrow="ALWAYS"/><Button text="Cancelar" onAction="#cancelar" styleClass="secondary-button"/><Button text="Guardar solicitud" onAction="#guardar" styleClass="primary-button"/></HBox>
+</VBox>
