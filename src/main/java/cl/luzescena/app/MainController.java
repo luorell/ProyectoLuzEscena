@@ -92,10 +92,29 @@ public class MainController {
 
     private void aplicarBusqueda(String texto) {
         String consulta = normalizar(texto);
-        solicitudesFiltradas.setPredicate(solicitud -> consulta.isEmpty() || normalizar(
-                solicitud.getCodigo() + " " + solicitud.getTipo() + " " + solicitud.getDescripcion() + " " +
-                        solicitud.getOrganizador().getNombre() + " " + solicitud.getOrganizador().getCorreo() + " " +
-                        solicitud.getEstado().getEtiqueta() + " " + solicitud.calcularValor()).contains(consulta));
+        solicitudesFiltradas.setPredicate(solicitud -> consulta.isEmpty()
+                || normalizar(textoBuscable(solicitud)).contains(consulta));
+    }
+
+    private String textoBuscable(ReservaIluminacion solicitud) {
+        StringBuilder texto = new StringBuilder()
+                .append(solicitud.getCodigo()).append(' ')
+                .append(solicitud.getTipo()).append(' ')
+                .append(solicitud.getDescripcion()).append(' ')
+                .append(solicitud.getOrganizador().getNombre()).append(' ')
+                .append(solicitud.getOrganizador().getCorreo()).append(' ')
+                .append(solicitud.getEstado().getEtiqueta()).append(' ')
+                .append(solicitud.calcularValor());
+
+        if (solicitud instanceof FocoLED foco) {
+            texto.append(' ').append(foco.getPotenciaWatts()).append(" W ")
+                    .append(foco.getMontaje()).append(' ').append(foco.getMontaje().name());
+        } else if (solicitud instanceof Proyector proyector) {
+            texto.append(' ').append(proyector.getResolucion()).append(' ')
+                    .append(proyector.getResolucion().name()).append(' ')
+                    .append(proyector.getSoporte()).append(' ').append(proyector.getSoporte().name());
+        }
+        return texto.toString();
     }
     private String normalizar(String texto) {
         return Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT).trim();
