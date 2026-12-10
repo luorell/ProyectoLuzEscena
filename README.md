@@ -46,4 +46,3 @@ Se puede abrir el proyecto en IntelliJ IDEA seleccionando la carpeta que contien
 - `src/main/resources/cl/luzescena/app`: vista FXML y estilos CSS.
 - `sql/luzescena.sql`: esquema, restricciones, triggers y datos de ejemplo.
 - `docs/MER.md`: modelo entidad-relación.
-- `docs/GUIA_GIT.md`: sugerencias para organizar el trabajo y los commits.
